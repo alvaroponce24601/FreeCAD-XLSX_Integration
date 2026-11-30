@@ -23,6 +23,12 @@ El `.FCStd` debe tener una hoja Spreadsheet con la etiqueta `Params`, con la des
 1. **Elegir modelo**: selecciona el `.FCStd` (se guarda en `G1`).
 2. **Importar**: trae la tabla de parámetros del modelo a la hoja `Params`.
 3. Edita los valores en Excel.
-4. **Exportar**: genera los `.3mf` en `output/` junto a `export.log`.
+4. Escribe en `G2` el **nombre base** de los archivos (vacío = nombre del modelo). Los `.3mf` salen como `<base>_<Body>.3mf`.
+5. **Exportar**: genera los `.3mf` en `output/` junto a `export.log`.
+
+El código está diseñado para no modificar nunca los diseños paramétricos.
+
+# Archivo de ejemplo
+El archivo ESP32Case.FCStd corresponde con un diseño paramétrico que permite generar diferentes cajas con tapa deslizante pensadas para albergar placas de desarrollo de ESP32 en su interior y conectar un cable usb a través de un vaciado lateral.
 
 Los alias que no existan en el modelo se avisan en el log.
