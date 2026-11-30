@@ -4,6 +4,7 @@ Se ejecuta con FreeCADCmd.exe (lo lanza la macro VBA). Entrada por variables de 
     FCX_XLSX    ruta del .xlsx con los parametros (hoja 'Params')
     FCX_FCSTD   ruta del modelo .FCStd
     FCX_OUTDIR  carpeta de salida
+    FCX_BASE    nombre base de los ficheros de salida (opcional; por defecto, el nombre del modelo)
     FCX_SAVE    "1" para guardar tambien el .FCStd parametrizado en OUTDIR (opcional)
 Salida: ficheros .3mf en OUTDIR y un log de texto en OUTDIR\\export.log.
 Formato de la hoja 'Params': fila 1 cabecera; columnas A=Descripcion, B=Alias, C=Valor, D=Unidad.
@@ -86,7 +87,8 @@ def main():
         bad = [o.Label for o in doc.Objects if "Invalid" in o.State or "Error" in o.State]
         if bad:
             raise RuntimeError("Fallo al recalcular: " + ", ".join(bad))
-        base = os.path.splitext(os.path.basename(fcstd))[0]
+        base = os.environ.get("FCX_BASE", "").strip() or os.path.splitext(os.path.basename(fcstd))[0]
+        base = "".join("_" if c in '<>:"/\\|?*' else c for c in base)  # nombre valido en Windows
         export_bodies(doc, outdir, base)
         if os.environ.get("FCX_SAVE") == "1":
             doc.saveAs(os.path.join(outdir, base + "_param.FCStd"))

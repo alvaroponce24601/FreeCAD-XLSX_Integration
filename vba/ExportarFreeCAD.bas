@@ -7,6 +7,7 @@ Option Explicit
 
 Private Const FREECAD_CMD As String = "D:\Portable\FreeCAD\bin\FreeCADCmd.exe"
 Private Const CELDA_MODELO As String = "G1"   ' ruta del .FCStd elegido (F1 lleva la etiqueta)
+Private Const CELDA_BASE As String = "G2"     ' nombre base de los .3mf (F2 lleva la etiqueta)
 
 ' Boton opcional "Elegir modelo": abre un selector de archivo y guarda la ruta en la hoja.
 Public Sub SeleccionarModelo()
@@ -14,6 +15,8 @@ Public Sub SeleccionarModelo()
     Set ws = ThisWorkbook.Worksheets("Params")
     ws.Range("F1").Value = "Modelo FreeCAD:"
     ws.Range("F1").Font.Bold = True
+    ws.Range("F2").Value = "Nombre base .3mf:"   ' G2: escribe aqui el nombre base (vacio = nombre del modelo)
+    ws.Range("F2").Font.Bold = True
     ini = ws.Range(CELDA_MODELO).Value
     Set fd = Application.FileDialog(msoFileDialogFilePicker)
     With fd
@@ -63,6 +66,7 @@ Public Sub ExportarA3MF()
     env("FCX_XLSX") = tmpXlsx
     env("FCX_FCSTD") = modelo
     env("FCX_OUTDIR") = outDir
+    env("FCX_BASE") = Trim$(CStr(ThisWorkbook.Worksheets("Params").Range(CELDA_BASE).Value))
 
     Application.StatusBar = "Ejecutando FreeCAD..."
     Application.Cursor = xlWait
