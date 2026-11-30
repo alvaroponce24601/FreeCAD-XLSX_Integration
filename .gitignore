@@ -163,6 +163,7 @@ venv.bak/
 
 # Python libs folder
 libs/
+output/
 
 # Conda environments
 conda-meta/

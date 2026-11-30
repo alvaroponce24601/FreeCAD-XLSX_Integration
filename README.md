@@ -4,6 +4,8 @@ Edita en Excel los parámetros de cualquier modelo paramétrico de FreeCAD y exp
 
 Excel (tabla de parámetros) → VBA → `FreeCADCmd.exe` + scripts de `tools/` → `.3mf` en `output/`.
 
+> **Nota:** el código de este proyecto (scripts de Python y macros VBA) ha sido generado con [Claude Code](https://claude.com/claude-code), el asistente de programación de Anthropic, bajo la dirección y revisión del autor.
+
 ## Requisito del modelo
 El `.FCStd` debe tener una hoja Spreadsheet con la etiqueta `Params`, con la descripción en la columna A y el valor en la columna B, y un **alias** en cada celda de valor. Los sketches y operaciones se enlazan a esos alias mediante expresiones (`<<Params>>.Alias`).
 
@@ -12,7 +14,9 @@ El `.FCStd` debe tener una hoja Spreadsheet con la etiqueta `Params`, con la des
 - `vba/ExportarFreeCAD.bas`: macros `SeleccionarModelo`, `ImportarDeFreeCAD` y `ExportarA3MF`.
 - `tools/import_params.py`: lee la hoja `Params` del modelo y la vuelca para Excel.
 - `tools/export_params.py`: aplica los valores del Excel por alias, recalcula y exporta un `.3mf` por cada Body.
-- `libs/`: openpyxl para el Python de FreeCAD (`<FreeCAD>\bin\python.exe -m pip install --target libs openpyxl`).
+- `requirements.txt`: dependencias de Python (openpyxl).
+- `libs/`: carpeta local (no versionada) donde se instalan las dependencias para el Python de FreeCAD:
+  `<FreeCAD>\bin\python.exe -m pip install --target libs -r requirements.txt`
 
 ## Puesta en marcha en otra hoja de Excel habilitada para macros (una vez)
 1. Alt+F11 → Archivo → Importar archivo… → `vba/ExportarFreeCAD.bas`.
