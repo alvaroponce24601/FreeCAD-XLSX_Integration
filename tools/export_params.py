@@ -7,22 +7,19 @@ Se ejecuta con FreeCADCmd.exe (lo lanza la macro VBA). Entrada por variables de 
     FCX_BASE    nombre base de los ficheros de salida (opcional; por defecto, el nombre del modelo)
     FCX_SAVE    "1" para guardar tambien el .FCStd parametrizado en OUTDIR (opcional)
 Salida: ficheros .3mf en OUTDIR y un log de texto en OUTDIR\\export.log.
-Formato de la hoja 'Params': fila 1 cabecera; columnas A=Descripcion, B=Alias, C=Valor, D=Unidad.
+Formato de la hoja 'Params' del Excel: fila 1 cabecera; A=Descripcion, B=Alias, C=Valor (D/E = Min/Max informativos).
+Los limites que se aplican son las columnas C (Min) y D (Max) de la hoja Params del modelo FreeCAD, evaluados
+con los valores nuevos (pueden ser formulas); si algun valor los incumple no se exporta nada.
 """
 import os
 import sys
 import traceback
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-sys.path.insert(0, os.path.join(ROOT, "libs"))  # openpyxl instalado en el proyecto
-
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import FreeCAD  # noqa: E402
-import Mesh  # noqa: E402
 import MeshPart  # noqa: E402
-from openpyxl import load_workbook  # noqa: E402
+import fcx_common as fx  # noqa: E402
 
-SHEET_NAME = "Params"        # hoja de Excel
-FC_SHEET_LABEL = "Params"    # hoja Spreadsheet dentro del FCStd
 LINEAR_DEFLECTION = 0.05     # mm, precision del mallado
 ANGULAR_DEFLECTION = 0.2     # rad
 
@@ -32,29 +29,6 @@ log_lines = []
 def log(msg):
     print(msg)
     log_lines.append(str(msg))
-
-
-def read_params(xlsx):
-    ws = load_workbook(xlsx, data_only=True)[SHEET_NAME]
-    params = []
-    for row in ws.iter_rows(min_row=2, values_only=True):
-        _desc, alias, value, unit = (list(row) + [None] * 4)[:4]
-        if not alias or value is None:
-            continue
-        params.append((str(alias).strip(), value, (str(unit).strip() if unit else "")))
-    return params
-
-
-def apply_params(doc, params):
-    sheet = doc.getObjectsByLabel(FC_SHEET_LABEL)[0]
-    for alias, value, unit in params:
-        cell = sheet.getCellFromAlias(alias)
-        if cell is None:
-            log(f"AVISO: alias '{alias}' no existe en la hoja de FreeCAD, se ignora")
-            continue
-        sheet.set(cell, f"{value} {unit}".strip())
-        log(f"  {alias} = {value} {unit}".rstrip())
-    doc.recompute()
 
 
 def export_bodies(doc, outdir, base):
@@ -80,10 +54,14 @@ def main():
     os.makedirs(outdir, exist_ok=True)
     try:
         log(f"Leyendo {xlsx}")
-        params = read_params(xlsx)
+        params = fx.read_params(xlsx)
         doc = FreeCAD.openDocument(fcstd)
         log(f"Aplicando {len(params)} parametros a {fcstd}")
-        apply_params(doc, params)
+        fx.apply_params(doc, params, log)
+        # Se comprueba DESPUES de aplicar: los limites pueden ser formulas que dependen de otros valores
+        errors = fx.check_limits(doc, params)
+        if errors:
+            raise RuntimeError("Parametros fuera de rango (limites del modelo):\n  " + "\n  ".join(errors))
         bad = [o.Label for o in doc.Objects if "Invalid" in o.State or "Error" in o.State]
         if bad:
             raise RuntimeError("Fallo al recalcular: " + ", ".join(bad))
