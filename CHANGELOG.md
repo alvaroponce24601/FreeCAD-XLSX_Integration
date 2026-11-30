@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-11-30
+
 ### Added
 
 - Límites **Min/Max** por parámetro, definidos en las columnas C y D de la hoja `Params` del modelo FreeCAD (vacío = sin límite; pueden ser números o fórmulas).
